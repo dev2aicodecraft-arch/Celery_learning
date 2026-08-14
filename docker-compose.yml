@@ -1,0 +1,64 @@
+# services:
+#     redis:
+#        image: redis:7.2-alpine
+#        ports:
+#          - 6379:6379
+#        command: redis-server --appendonly yes
+
+    
+#     backend: 
+#       build:
+#          context: .
+#          dockerfile: Dockerfile
+#       ports:
+#        - "8000:8000"
+#       # environment: 
+
+#     celery:
+#       build:
+#         context: .
+#         dockerfile: DockerFile
+#       command: celery -A app.celery_app worker --loglevel=info
+#       depends_on:
+#         redis:
+#           condition: service_healthy
+
+
+
+services:
+  redis:
+    image: redis:7.2-alpine
+
+    ports:
+      - "6379:6379"
+
+    command: redis-server --appendonly yes
+
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    ports:
+      - "8001:8000"
+
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  celery:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    command: celery -A app.celery_app worker --loglevel=info
+
+    depends_on:
+      redis:
+        condition: service_healthy
