@@ -9,3 +9,8 @@ app = FastAPI()
 def dashboard():
     add.delay()
     return "task completed"
+
+
+@app.get("/healthy")
+def health_check():
+    return "HEALTHY........"
